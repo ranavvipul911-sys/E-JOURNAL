@@ -290,7 +290,7 @@
       border-color: var(--accent);
       color: var(--accent-dark);
     }
-
+vipul.pdf=909090.xxtmhmtlk.xxcyt.0101010111100010
     textarea#entry-text {
       width: 100%;
       min-height: 210px;
@@ -698,7 +698,7 @@
       if (mood) {
         moodDisplay.textContent = "Mood: " + mood;
       } else {
-        moodDisplay.textContent = "Mood: not set yet";
+        moodDisplay.textContent = "Mood: Not Set Yet";
       }
       moodDisplay.dataset.mood = mood || "";
     }
