@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Garima's E‑Journal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg1: #ffd6e8;
+      --bg2: #b3c7ff;
+      --card-bg: #fffaf4;
+      --accent: #ff8fb1;
+      --accent-dark: #f25c94;
+      --text-main: #243b53;
+      --muted: #7e8a9a;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.18);
+      --radius-card: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top left, var(--bg1), #ffe0f4 20%, #f5e6ff 40%, var(--bg2) 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      background: rgba(255, 250, 244, 0.9);
+      border-radius: 32px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      padding: 28px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative TV Girl vibe elements */
+    .blob {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.35;
+      z-index: -1;
+    }
+
+    .blob.pink {
+      background: #ffb3cb;
+      top: -60px;
+      right: -60px;
+    }
+
+    .blob.blue {
+      background: #99b4ff;
+      bottom: -70px;
+      left: -40px;
+    }
+
+    .app-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .tv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 143, 177, 0.18);
+      color: var(--accent-dark);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .tv-badge span.icon {
+      font-size: 16px;
+    }
+
+    /* Landing screen */
+    #landing-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 40px 16px 32px;
+      animation: fadeIn 0.7s ease-out;
+    }
+
+    .hello-title {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4vw, 42px);
+      margin-bottom: 10px;
+    }
+
+    .hello-title span {
+      color: var(--accent-dark);
+    }
+
+    .hello-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 380px;
+      margin-bottom: 28px;
+    }
+
+    .start-button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(242, 92, 148, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+    }
+
+    .start-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(242, 92, 148, 0.6);
+    }
+
+    .start-button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 6px 18px rgba(242, 92, 148, 0.45);
+    }
+
+    .start-button span.arrow {
+      font-size: 18px;
+    }
+
+    .landing-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Journal screen */
+    #journal-screen {
+      display: none;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .journal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1.1fr);
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .journal-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .journal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .journal-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .journal-title {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      font-size: 24px;
+    }
+
+    .journal-date {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .mood-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px dashed rgba(36, 59, 83, 0.25);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .quote-card {
+      background: rgba(255, 250, 244, 0.95);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 143, 177, 0.35);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .quote-mark {
+      font-size: 18px;
+      color: var(--accent-dark);
+      margin-top: -2px;
+    }
+
+    .journal-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      padding: 18px 16px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .journal-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(135deg, rgba(255, 143, 177, 0.06) 0%, transparent 35%, transparent 65%, rgba(179, 199, 255, 0.08) 100%);
+      pointer-events: none;
+    }
+
+    .journal-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1;
+      position: relative;
+      margin-bottom: 4px;
+    }
+
+    .journal-label {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mood-select {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .mood-pill {
+      border-radius: 999px;
+      padding: 3px 8px;
+      border: 1px solid rgba(36, 59, 83, 0.15);
+      background: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: background 0.12s ease-out, border-color 0.12s ease-out;
+    }
+
+    .mood-pill.active {
+      background: rgba(255, 143, 177, 0.2);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    textarea#entry-text {
+      width: 100%;
+      min-height: 210px;
+      max-height: 440px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid rgba(36, 59, 83, 0.16);
+      padding: 10px 11px;
+      font-family: "Nunito", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 1;
+      outline: none;
+      transition: border 0.12s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+    }
+
+    textarea#entry-text:focus {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 2px rgba(255, 143, 177, 0.25);
+      background: #ffffff;
+    }
+
+    .save-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      gap: 8px;
+      z-index: 1;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    .save-info {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .save-button {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 16px;
+      background: #fff0f6;
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.12s ease-out, transform 0.12s ease-out;
+    }
+
+    .save-button:hover {
+      background: #ffe2f0;
+      transform: translateY(-1px);
+    }
+
+    .save-button:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    /* Sidebar: music + previous entries */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+    }
+
+    .side-card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .music-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .music-select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(36, 59, 83, 0.23);
+      padding: 6px 10px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.96);
+      outline: none;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .music-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 12px;
+      background: #f5ecff;
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .music-btn.primary {
+      background: #e2d5ff;
+      color: #3b305f;
+      font-weight: 600;
+    }
+
+    .music-status {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .entries-list {
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .entry-item {
+      border-radius: 10px;
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(36, 59, 83, 0.1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.1s ease-out, transform 0.1s ease-out;
+    }
+
+    .entry-item:hover {
+      background: #ffeaf4;
+      transform: translateY(-1px);
+    }
+
+    .entry-date {
+      font-size: 12px;
+    }
+
+    .entry-mood {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .entry-empty {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="blob pink"></div>
+    <div class="blob blue"></div>
+
+    <div class="app-inner">
+      <!-- TV Girl badge -->
+      <div class="tv-badge">
+        <span class="icon">📺</span>
+        <span>Tv girl journal mode</span>
+      </div>
+
+      <!-- Landing Screen -->
+      <section id="landing-screen">
+        <h1 class="hello-title">
+          Hello, <span>Garima Jii</span> ✨
+        </h1>
+        <p class="hello-subtitle">
+          Your soft, nostalgic corner on the internet to gently unpack the day,
+          one little memory at a time.
+        </p>
+        <button id="start-btn" class="start-button">
+          Start writing
+          <span class="arrow">➜</span>
+        </button>
+        <p class="landing-note">
+          Tip: You can choose a background track after you start, to keep the TV‑girl vibe flowing.
+        </p>
+      </section>
+
+      <!-- Journal Screen -->
+      <section id="journal-screen">
+        <header class="journal-header">
+          <div class="journal-title-wrap">
+            <h2 class="journal-title">Garima’s Daily E‑Journal</h2>
+            <span id="today-date" class="journal-date"></span>
+          </div>
+          <span id="mood-display" class="mood-tag">Mood: not set yet</span>
+        </header>
+
+        <div class="journal-layout">
+          <!-- Main column -->
+          <div>
+            <div class="quote-card">
+              <span class="quote-mark">“</span>
+              <div>
+                <div id="daily-quote"></div>
+                <div style="margin-top:4px; font-size:11px; color:var(--muted);">
+                  A small thought to keep you company while you write.
+                </div>
+              </div>
+            </div>
+
+            <div class="journal-card">
+              <div class="journal-label-row">
+                <span class="journal-label">Today’s entry</span>
+                <div class="mood-select">
+                  <span style="font-size:11px;color:var(--muted);">Mood:</span>
+                  <button class="mood-pill" data-mood="Happy">Happy</button>
+                  <button class="mood-pill" data-mood="Calm">Calm</button>
+                  <button class="mood-pill" data-mood="Tired">Tired</button>
+                  <button class="mood-pill" data-mood="Overwhelmed">Overwhelmed</button>
+                </div>
+              </div>
+
+              <textarea
+                id="entry-text"
+                placeholder="Dear Garima, tell your journal how the day really felt. The little moments, the big wins, the tiny worries — everything is welcome here.">
+              </textarea>
+
+              <div class="save-row">
+                <span id="save-status" class="save-info">
+                  Not saved yet.
+                </span>
+                <button id="save-btn" class="save-button">
+                  <span>Save entry</span> <span>💾</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side column -->
+          <aside class="side-column">
+            <!-- Music card -->
+            <div class="side-card">
+              <div class="side-card-title">Background music</div>
+              <div class="music-row">
+                <label for="track-select" style="font-size:12px;color:var(--muted);">
+                  Choose a track to keep you in the TV‑girl mood:
+                </label>
+                <select id="track-select" class="music-select">
+                  <option value="">No music</option>
+                  <!-- Replace src paths with your own MP3 files in Loveable/static assets -->
+                  <option value="lofi-1.mp3">Lo‑fi night drive</option>
+                  <option value="lofi-2.mp3">Soft bedroom echo</option>
+                  <option value="lofi-3.mp3">Retro cassette loop</option>
+                </select>
+
+                <div class="music-controls">
+                  <button id="music-toggle" class="music-btn primary">
+                    ▶ Play
+                  </button>
+                  <button id="music-mute" class="music-btn">
+                    🔇 Mute
+                  </button>
+                  <span id="music-status" class="music-status">
+                    Music: off
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Previous entries -->
+            <div class="side-card">
+              <div class="side-card-title">Previous days</div>
+              <div id="entries-list" class="entries-list">
+                <div class="entry-empty">Your older entries will show up here once you start saving.</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Hidden audio element -->
+  <audio id="bg-music" loop></audio>
+
+  <script>
+    // DOM elements
+    const landingScreen = document.getElementById("landing-screen");
+    const journalScreen = document.getElementById("journal-screen");
+    const startBtn = document.getElementById("start-btn");
+    const todayDateEl = document.getElementById("today-date");
+    const dailyQuoteEl = document.getElementById("daily-quote");
+    const entryText = document.getElementById("entry-text");
+    const saveBtn = document.getElementById("save-btn");
+    const saveStatus = document.getElementById("save-status");
+    const moodPills = document.querySelectorAll(".mood-pill");
+    const moodDisplay = document.getElementById("mood-display");
+
+    const trackSelect = document.getElementById("track-select");
+    const musicToggleBtn = document.getElementById("music-toggle");
+    const musicMuteBtn = document.getElementById("music-mute");
+    const musicStatus = document.getElementById("music-status");
+    const bgMusic = document.getElementById("bg-music");
+
+    const entriesList = document.getElementById("entries-list");
+
+    // Quotes array (short, aesthetic)
+    const quotes = [
+      "Some days feel like a TV show you secretly love, even when nothing big happens.",
+      "Tiny moments you write down now become soft memories you can revisit later.",
+      "You are allowed to be both a work in progress and a gentle masterpiece.",
+      "Even on quiet days, your feelings still count as something important.",
+      "Not every day needs a plot twist; sometimes, just existing is enough.",
+      "Your thoughts are safe here, exactly as they are tonight."
+    ];
+
+    // Format date as e.g. Friday, 12 December 2025
+    function formatDate(date) {
+      return date.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function getDateKey(date) {
+      // YYYY-MM-DD
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    // Load today's data on journal open
+    function loadToday() {
+      const now = new Date();
+      const dateKey = getDateKey(now);
+      todayDateEl.textContent = formatDate(now);
+
+      // Random quote
+      const quote = quotes[Math.floor(Math.random() * quotes.length)];
+      dailyQuoteEl.textContent = quote;
+
+      // Load from localStorage if exists
+      const stored = localStorage.getItem("garimaJournal_" + dateKey);
+      if (stored) {
+        const data = JSON.parse(stored);
+        entryText.value = data.text || "";
+        setMood(data.mood || null);
+        if (data.track) {
+          trackSelect.value = data.track;
+        }
+        saveStatus.textContent = "Last saved entry for today is loaded.";
+      } else {
+        entryText.value = "";
+        setMood(null);
+        saveStatus.textContent = "Not saved yet.";
+      }
+
+      refreshEntriesList();
+    }
+
+    // Mood selection
+    function setMood(mood) {
+      moodPills.forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.mood === mood);
+      });
+
+      if (mood) {
+        moodDisplay.textContent = "Mood: " + mood;
+      } else {
+        moodDisplay.textContent = "Mood: not set yet";
+      }
+      moodDisplay.dataset.mood = mood || "";
+    }
+
+    moodPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const mood = pill.dataset.mood;
+        setMood(mood);
+      });
+    });
+
+    // Save entry for today
+    function saveToday() {
+      const now = new Date();
+      const dateKey = getDateKey(now);
+      const mood = moodDisplay.dataset.mood || null;
+      const track = trackSelect.value || "";
+
+      const data = {
+        text: entryText.value.trim(),
+        mood,
+        track,
+        savedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem("garimaJournal_" + dateKey, JSON.stringify(data));
+      saveStatus.textContent = "Saved at " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) + ".";
+      refreshEntriesList();
+    }
+
+    saveBtn.addEventListener("click", saveToday);
+
+    // List previous entries
+    function refreshEntriesList() {
+      entriesList.innerHTML = "";
+
+      const prefix = "garimaJournal_";
+      const keys = Object.keys(localStorage)
+        .filter((k) => k.startsWith(prefix))
+        .sort()
+        .reverse(); // latest first
+
+      if (keys.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "entry-empty";
+        empty.textContent = "Your older entries will show up here once you start saving.";
+        entriesList.appendChild(empty);
+        return;
+      }
+
+      keys.forEach((storageKey) => {
+        const dateKey = storageKey.replace(prefix, "");
+        const data = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        const item = document.createElement("div");
+        item.className = "entry-item";
+
+        const dateLabel = document.createElement("span");
+        dateLabel.className = "entry-date";
+        const parts = dateKey.split("-");
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        dateLabel.textContent = d.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+
+        const moodLabel = document.createElement("span");
+        moodLabel.className = "entry-mood";
+        moodLabel.textContent = data.mood ? data.mood : "No mood";
+
+        item.appendChild(dateLabel);
+        item.appendChild(moodLabel);
+
+        item.addEventListener("click", () => {
+          // Load selected entry into editor
+          entryText.value = data.text || "";
+          setMood(data.mood || null);
+          if (data.track) {
+            trackSelect.value = data.track;
+          } else {
+            trackSelect.value = "";
+          }
+          todayDateEl.textContent = formatDate(d);
+          saveStatus.textContent = "Viewing saved entry from " + dateLabel.textContent + ".";
+        });
+
+        entriesList.appendChild(item);
+      });
+    }
+
+    // Background music logic (user-initiated)
+    let isPlaying = false;
+
+    function updateMusicStatus() {
+      if (!bgMusic.src || bgMusic.paused) {
+        musicStatus.textContent = "Music: off";
+        musicToggleBtn.textContent = "▶ Play";
+      } else {
+        musicStatus.textContent = "Music: playing";
+        musicToggleBtn.textContent = "⏸ Pause";
+      }
+    }
+
+    trackSelect.addEventListener("change", () => {
+      const track = trackSelect.value;
+      if (track) {
+        // Set source relative to where you host files in Loveable
+        bgMusic.src = track;
+        bgMusic.currentTime = 0;
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          updateMusicStatus();
+        }).catch(() => {
+          isPlaying = false;
+          updateMusicStatus();
+        });
+      } else {
+        bgMusic.pause();
+        bgMusic.src = "";
+        isPlaying = false;
+        updateMusicStatus();
+      }
+    });
+
+    musicToggleBtn.addEventListener("click", () => {
+      if (!bgMusic.src && trackSelect.value) {
+        bgMusic.src = trackSelect.value;
+      }
+
+      if (!bgMusic.src) {
+        musicStatus.textContent = "Choose a track first.";
+        return;
+      }
+
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          updateMusicStatus();
+        }).catch(() => {
+          isPlaying = false;
+          updateMusicStatus();
+        });
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+        updateMusicStatus();
+      }
+    });
+
+    musicMuteBtn.addEventListener("click", () => {
+      bgMusic.muted = !bgMusic.muted;
+      musicMuteBtn.textContent = bgMusic.muted ? "🔊 Unmute" : "🔇 Mute";
+    });
+
+    // Start button -> open journal
+    startBtn.addEventListener("click", () => {
+      landingScreen.style.display = "none";
+      journalScreen.style.display = "block";
+      loadToday();
+    });
+
+    // On initial load, show landing only
+    window.addEventListener("load", () => {
+      landingScreen.style.display = "flex";
+      journalScreen.style.display = "none";
+    });
+  </script>
+</body>
+</html>
